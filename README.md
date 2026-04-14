@@ -1,4 +1,4 @@
-# Time-Pass AI Hub
+# LiteLLM
 
 Initial foundation for a SaaS platform that sells time-based access passes to premium LLMs.
 
