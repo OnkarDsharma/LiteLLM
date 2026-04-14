@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PassStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  REVOKED
+  CONSUMED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  passes Pass[]
+
+  @@index([createdAt])
+}
+
+model Pass {
+  id         String     @id @default(uuid())
+  userId     String
+  startTime  DateTime
+  endTime    DateTime
+  tokenLimit Int
+  tokensUsed Int        @default(0)
+  status     PassStatus @default(PENDING)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([endTime])
+  @@index([status, endTime])
+}
